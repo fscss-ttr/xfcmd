@@ -1,36 +1,46 @@
+
 name: Release
+
 on:
   push:
     tags: ['v*']
+
 permissions:
   contents: write
+  id-token: write
+
 jobs:
   release:
     runs-on: ubuntu-latest
+
     env:
       NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-      VSCE_PAT: ${{ secrets.VSCE_PAT }}
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
           registry-url: https://registry.npmjs.org
+
       - name: Tag must match package.json
         run: test "v$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME}"
+
       - run: npm test
+
       - name: Build the extension package
         run: npx --yes @vscode/vsce package
+
       - name: Publish to npm
         if: env.NPM_TOKEN != ''
         run: npm publish --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-      - name: Publish to the VS Code Marketplace
-        if: env.VSCE_PAT != ''
+
+      - name: Publish to VS Marketplace
         run: npx --yes @vscode/vsce publish --packagePath *.vsix
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+
       - name: Attach the .vsix to the GitHub release
         uses: softprops/action-gh-release@v2
         with:
