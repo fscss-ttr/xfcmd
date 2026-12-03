@@ -1,9 +1,9 @@
-
 name: Release
 
 on:
   push:
-    tags: ['v*']
+    tags:
+      - 'v*'
 
 permissions:
   contents: write
@@ -12,9 +12,6 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
-
-    env:
-      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
 
     steps:
       - uses: actions/checkout@v4
@@ -25,7 +22,10 @@ jobs:
           registry-url: https://registry.npmjs.org
 
       - name: Tag must match package.json
-        run: test "v$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME}"
+        run: |
+          test "v$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME}"
+
+      - run: npm ci
 
       - run: npm test
 
@@ -33,12 +33,9 @@ jobs:
         run: npx --yes @vscode/vsce package
 
       - name: Publish to npm
-        if: env.NPM_TOKEN != ''
         run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
-      - name: Publish to VS Marketplace
+      - name: Publish to the VS Code Marketplace
         run: npx --yes @vscode/vsce publish --packagePath *.vsix
 
       - name: Attach the .vsix to the GitHub release
