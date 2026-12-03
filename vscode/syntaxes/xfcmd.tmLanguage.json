@@ -203,7 +203,7 @@
       ]
     },
     {
-      "begin": "(?i)^\\s*(create)\\s+(file)\\s+(\\S+)\\s+(with:)\\s*$",
+      "begin": "(?i)^\\s*(create)\\s+(file)\\s+(?!\\S*\\.(?:x?fscss|css|html?|m?js|json|md)\\s)(\\S+)\\s+(with:?)\\s*$",
       "beginCaptures": {
         "1": {
           "name": "keyword.control.xfcmd"

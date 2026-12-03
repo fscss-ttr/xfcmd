@@ -1,28 +1,93 @@
 {
   "name": "xfcmd",
   "displayName": "xfcmd",
-  "description": "XFCMD scripting language, CLI, automation and VS Code support.",
+  "description": "XFCMD scripting language, CLI, automation and VS Code support. Scaffold FSCSS projects, check and enable component packages, run scripts from npm, CI and your editor.",
   "version": "0.1.0",
   "publisher": "fscss-ttr",
   "license": "MIT",
   "type": "module",
-  "main": "./vscode/extension.js",
+  "main": "./vscode/extension.cjs",
+  "icon": "xf.png",
   "bin": {
     "xfcmd": "./bin/xfcmd.js"
   },
+  "exports": {
+    ".": "./src/index.js",
+    "./cli": "./src/cli.js",
+    "./parser": "./src/parser.js",
+    "./runner": "./src/runner.js",
+    "./node-host": "./src/node-host.js",
+    "./pkg": "./src/pkg.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin",
+    "src",
+    "vscode",
+    "xf.png",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "pack:npm": "npm pack --dry-run",
+    "package:vsix": "npx --yes @vscode/vsce package",
+    "prepublishOnly": "npm test"
+  },
   "engines": {
     "node": ">=18.17",
-    "vscode": "^1.80.0"
+    "vscode": "^1.85.0"
   },
+  "categories": [
+    "Programming Languages",
+    "Snippets",
+    "Other"
+  ],
+  "keywords": [
+    "xfcmd",
+    "fscss",
+    "cli",
+    "scaffold",
+    "automation",
+    "css",
+    "vscode"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fscss-ttr/xfcmd.git"
+  },
+  "bugs": {
+    "url": "https://github.com/fscss-ttr/xfcmd/issues"
+  },
+  "homepage": "https://github.com/fscss-ttr/xfcmd#readme",
   "activationEvents": [
     "onLanguage:xfcmd"
   ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Running scripts is disabled in untrusted workspaces. Syntax highlighting, snippets and checking still work."
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "xfcmd works on real files on disk."
+    }
+  },
   "contributes": {
     "languages": [
       {
         "id": "xfcmd",
-        "aliases": ["xfcmd", "XFCMD"],
-        "extensions": [".xfcmd"],
+        "aliases": [
+          "xfcmd",
+          "XFCMD"
+        ],
+        "extensions": [
+          ".xfcmd"
+        ],
         "configuration": "./vscode/language-configuration.json"
       }
     ],
@@ -38,6 +103,91 @@
         "language": "xfcmd",
         "path": "./vscode/snippets/xfcmd.json"
       }
-    ]
+    ],
+    "commands": [
+      {
+        "command": "xfcmd.runFile",
+        "title": "xfcmd: Run this script",
+        "icon": "$(play)"
+      },
+      {
+        "command": "xfcmd.dryRunFile",
+        "title": "xfcmd: Dry run this script (change nothing)"
+      },
+      {
+        "command": "xfcmd.checkFile",
+        "title": "xfcmd: Check this script"
+      },
+      {
+        "command": "xfcmd.runRegistryCommand",
+        "title": "xfcmd: Run a command from the registry"
+      }
+    ],
+    "menus": {
+      "editor/title/run": [
+        {
+          "command": "xfcmd.runFile",
+          "when": "resourceLangId == xfcmd",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "xfcmd.runFile",
+          "when": "resourceLangId == xfcmd"
+        },
+        {
+          "command": "xfcmd.dryRunFile",
+          "when": "resourceLangId == xfcmd"
+        },
+        {
+          "command": "xfcmd.checkFile",
+          "when": "resourceLangId == xfcmd"
+        }
+      ]
+    },
+    "problemMatchers": [
+      {
+        "name": "xfcmd",
+        "owner": "xfcmd",
+        "fileLocation": [
+          "relative",
+          "${workspaceFolder}"
+        ],
+        "pattern": {
+          "regexp": "^(.*):(\\d+):(\\d+):\\s+(warning|error):\\s+(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
+        }
+      }
+    ],
+    "configuration": {
+      "title": "xfcmd",
+      "properties": {
+        "xfcmd.command": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "How to start the xfcmd CLI. Leave empty to use the CLI bundled with this extension. Set it to use your own install, for example `xfcmd` or `npx xfcmd`. Quote paths that contain spaces."
+        },
+        "xfcmd.checkOnType": {
+          "type": "boolean",
+          "default": true,
+          "description": "Check scripts while you type."
+        },
+        "xfcmd.extraArgs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "scope": "machine",
+          "markdownDescription": "Extra arguments added to run, dry run and registry commands, for example `[\"--registry\", \"./xfcmds\"]`."
+        }
+      }
+    }
   }
 }

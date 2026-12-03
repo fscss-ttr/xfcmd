@@ -21,9 +21,9 @@ export function mkCtx(info) {
   };
 }
 
-const addSnippet = (h, c, sn) => {
+const addSnippet = async (h, c, sn) => {
   need(h, 'addSnippet');
-  h.addSnippet(sn);
+  await h.addSnippet(sn);
   if (c._rec) { c._rec.snips = (c._rec.snips || []).filter(x => x !== sn.key); c._rec.snips.push(sn.key); }
 };
 
@@ -40,7 +40,7 @@ const EXEC = {
     const r = await h.createFile(want, fill(s.content, c));
     c.file = r.path;
     if (!r.kept) c._rec?.files.push(r.path);
-    h.log('out', (r.kept ? 'Kept existing ' : 'Created ') + r.path);
+    h.log('out', (h.dryRun ? '[dry-run] ' : '') + (r.kept ? 'Kept existing ' : r.dryRun || h.dryRun ? 'Would create ' : 'Created ') + r.path);
   },
   open: async (s, c, h) => { need(h, 'openFile'); await h.openFile(fill(s.path, c)); },
   entry: async (s, c, h) => { need(h, 'setEntry'); await h.setEntry(fill(s.path, c)); },
@@ -49,12 +49,12 @@ const EXEC = {
     if (!VIEWS.includes(s.what)) throw new Error('cannot show "' + s.what + '"');
     if (h.show) h.show(s.what);
   },
-  snippet: (s, c, h) => addSnippet(h, c, { key: s.key, title: s.title, desc: (c.name || 'xfcmd') + ' snippet', body: fill(s.body, c) }),
-  snips: (s, c, h) => {
+  snippet: async (s, c, h) => addSnippet(h, c, { key: s.key, title: s.title, desc: (c.name || 'xfcmd') + ' snippet', body: fill(s.body, c) }),
+  snips: async (s, c, h) => {
     let n = 0;
     for (const raw of c.helperRaw || []) {
       const hb = helperBody(raw);
-      if (hb) { addSnippet(h, c, { key: hb.name, title: '@' + hb.name + '()', desc: c.name + ' helper', body: hb.body }); n++; }
+      if (hb) { await addSnippet(h, c, { key: hb.name, title: '@' + hb.name + '()', desc: c.name + ' helper', body: hb.body }); n++; }
     }
     h.log('out', 'Added ' + n + ' snippets');
   },
@@ -64,7 +64,7 @@ const EXEC = {
     need(h, 'runCommand');
     await h.runCommand(cmd);
   },
-  wait: (s, c, h) => (h.sleep || sleep)(s.ms)
+  wait: (s, c, h) => h.sleep ? h.sleep(s.ms) : sleep(s.ms)
 };
 
 export async function runSteps(steps, ctx, host, { maxSteps = MAX_STEPS } = {}) {
