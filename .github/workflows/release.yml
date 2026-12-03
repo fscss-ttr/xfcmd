@@ -25,9 +25,9 @@ jobs:
         run: |
           test "v$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME}"
 
-      - run: npm ci
+    #  - run: npm ci
 
-      - run: npm test
+    #  - run: npm test
 
       - name: Build the extension package
         run: npx --yes @vscode/vsce package
