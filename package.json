@@ -51,7 +51,8 @@
     "scaffold",
     "automation",
     "css",
-    "vscode"
+    "vscode", 
+    "xfscss"
   ],
   "repository": {
     "type": "git",
