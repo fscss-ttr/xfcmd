@@ -172,7 +172,7 @@ Manual publishing works too: `npm publish --access public`, then `npx @vscode/vs
 
 - `compile` needs an FSCSS compiler that exposes `process(text)`. Install `fscss`, or pass `--compiler`. Local `@import` paths are passed to the compiler as `data:` URIs, so the compiler must treat `data:` as a remote source.
 - Preview is IDE only. In the CLI, `preview` compiles instead.
-- The extension is tested against a fake VS Code API with the real CLI behind it, not inside a running VS Code.
+- still working on it. 
 
 ## License
 
