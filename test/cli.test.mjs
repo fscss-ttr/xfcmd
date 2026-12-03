@@ -7,7 +7,7 @@ import { cli, tmp, read, exists, tree, FIX, mockFetch, fakeCompiler, stdinOf } f
 const REG = path.join(FIX, 'registry');
 
 test('--version, help, usage errors', async () => {
-  assert.equal((await cli(['--version'])).out.trim(), '0.1.0');
+  assert.equal((await cli(['--version'])).out.trim(), '0.1.3');
   assert.equal((await cli(['help'])).code, 0);
   assert.equal((await cli([])).code, 2);
   assert.equal((await cli(['nope'])).code, 2);
