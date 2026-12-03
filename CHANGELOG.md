@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.1.0
+## 0.1.1
 
-First release.
+release.
 
 - CLI: `run`, `check`, `eval`, `list`, `libs`, `libck`, `libon`, `liboff`, with `--dry-run`, `--json`, `--var`, `--registry`.
 - Library: parser, runner, Node host, package client, file system model.
