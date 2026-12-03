@@ -2,7 +2,7 @@
   "name": "xfcmd",
   "displayName": "xfcmd",
   "description": "XFCMD scripting language, CLI, automation and VS Code support. Scaffold FSCSS projects, check and enable component packages, run scripts from npm, CI and your editor.",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "publisher": "fscss-ttr",
   "license": "MIT",
   "type": "module",
